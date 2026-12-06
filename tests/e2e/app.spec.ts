@@ -86,6 +86,25 @@ test("teaches concrete AWS services in Learn mode", async ({ page }) => {
   await expect(page.getByText("Amazon DynamoDB:", { exact: true })).toBeVisible();
 });
 
+test("uses lavender accents on white surfaces", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Quiz Mode" }).click();
+
+  const brandColor = await page
+    .locator(".brand-mark")
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  const selectedTabColor = await page
+    .locator(".mode-tab-active")
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  const cardColor = await page
+    .locator(".profile-card")
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+
+  expect(brandColor).toBe("rgb(112, 85, 159)");
+  expect(selectedTabColor).toBe("rgb(247, 244, 251)");
+  expect(cardColor).toBe("rgb(255, 255, 255)");
+});
+
 test("keeps the study workspace usable on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
