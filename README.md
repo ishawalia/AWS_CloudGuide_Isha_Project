@@ -21,7 +21,7 @@ Open the Vite URL printed in the terminal (normally `http://127.0.0.1:5173`). Wi
 
 To enable AI-generated lessons and contextual evaluation, set `GEMINI_API_KEY` in `.env`. The key stays on the server and is never sent to the browser. `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`.
 
-When Gemini is enabled, the selected AWS goal/topic/difficulty, relevant service reference, current quiz-bank question, and recent conversation are sent to Gemini for a response. The learner name and saved progress stay in the browser. Quiz mode defaults to 20 questions and accepts A, B, C, or D (or the matching choice text).
+When Gemini is enabled, the selected AWS goal/topic/difficulty, relevant service reference, current quiz-bank question, and recent conversation are sent to Gemini for a response. The learner name and saved progress stay in the browser. Quiz mode defaults to 20 questions and accepts A, B, C, or D (or the matching choice text). After each quiz, a learning summary shows the correct-answer count and explanations for the questions covered.
 
 ## Build and tests
 

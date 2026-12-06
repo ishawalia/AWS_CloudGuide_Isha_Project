@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { GOALS, MODE_DETAILS, TOPICS } from "../shared/curriculum.js";
+import { AWS_QUIZ_BANK } from "../shared/aws-quiz-bank.js";
 import { summarizeProgress, updateProgress } from "../shared/progress.js";
 import {
   DEFAULT_QUIZ_QUESTION_COUNT,
@@ -658,10 +659,18 @@ function App() {
                   <div className="quiz-complete" role="status">
                     <Trophy size={20} />
                     <div>
-                      <strong>Quiz complete</strong>
+                      <strong>Quiz learning summary</strong>
                       <span>
-                        Quiz score: {quizCorrect} of {quizQuestionCount} correct ({Math.round((quizCorrect / quizQuestionCount) * 100)}%). Open your summary to review your next step.
+                        You got {quizCorrect} of {quizQuestionCount} questions right ({Math.round((quizCorrect / quizQuestionCount) * 100)}%).
                       </span>
+                      <h3>Key takeaways</h3>
+                      <ul aria-label="Key takeaways" className="quiz-takeaways">
+                        {AWS_QUIZ_BANK.slice(0, quizQuestionCount).map((question) => (
+                          <li key={question.id}>
+                            <strong>{question.topic}:</strong> {question.explanation}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   </div>
                 )}

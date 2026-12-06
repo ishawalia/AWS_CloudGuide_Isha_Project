@@ -68,7 +68,17 @@ test("runs a configured multiple-choice quiz and calculates its score", async ({
     }
   }
 
-  await expect(page.getByText("Quiz score: 3 of 3 correct (100%).")).toBeVisible();
+  const quizSummary = page.locator(".quiz-complete");
+  await expect(quizSummary).toContainText("You got 3 of 3 questions right (100%).");
+  await expect(quizSummary.getByLabel("Key takeaways")).toContainText(
+    AWS_QUIZ_BANK[0].explanation,
+  );
+  await expect(quizSummary.getByLabel("Key takeaways")).toContainText(
+    AWS_QUIZ_BANK[1].explanation,
+  );
+  await expect(quizSummary.getByLabel("Key takeaways")).toContainText(
+    AWS_QUIZ_BANK[2].explanation,
+  );
   await page.getByRole("tab", { name: "Quiz Mode" }).click();
   await expect(page.getByLabel("Number of questions")).toHaveValue("3");
   await page.getByRole("button", { name: "Start quiz" }).click();
