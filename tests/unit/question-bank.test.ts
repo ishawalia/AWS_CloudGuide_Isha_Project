@@ -47,6 +47,7 @@ describe("AWS tutor question bank", () => {
         input: question.expectedAnswer,
         attempt: 1,
         questionNumber: 1,
+        quizQuestionCount: 5,
         history: [],
       };
 

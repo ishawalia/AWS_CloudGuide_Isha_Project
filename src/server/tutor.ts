@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { TOPICS } from "../shared/curriculum.js";
+import { AWS_QUIZ_BANK } from "../shared/aws-quiz-bank.js";
+import {
+  AWS_SERVICE_KNOWLEDGE,
+  TOPICS,
+} from "../shared/curriculum.js";
 import type {
   AnswerEvaluation,
   TutorRequest,
@@ -40,6 +44,18 @@ const conceptGuide: Record<string, { anchor: string; analogy: string }> = {
     anchor: "AWS cost optimization and the Well-Architected Framework",
     analogy: "matching the size of a utility plan to actual usage",
   },
+  "Management, Monitoring & Governance": {
+    anchor: "Amazon CloudWatch, AWS CloudTrail, and AWS Config",
+    analogy: "live instrument panels, an activity log, and a compliance checklist",
+  },
+  "Application Integration & Messaging": {
+    anchor: "Amazon SQS, Amazon SNS, Amazon EventBridge, and AWS Step Functions",
+    analogy: "mailboxes, announcements, event routing, and a workflow coordinator",
+  },
+  "Analytics & Data Processing": {
+    anchor: "Amazon Athena, AWS Glue, and Amazon Redshift",
+    analogy: "a catalog, an on-demand query desk, and a data warehouse",
+  },
 };
 
 const topicKeywords: Record<string, string[]> = {
@@ -66,7 +82,59 @@ const topicKeywords: Record<string, string[]> = {
     "spot",
     "reserved",
   ],
+  "Management, Monitoring & Governance": [
+    "cloudwatch",
+    "cloudtrail",
+    "config",
+    "systems manager",
+    "monitor",
+    "audit",
+  ],
+  "Application Integration & Messaging": [
+    "sqs",
+    "sns",
+    "eventbridge",
+    "step functions",
+    "message",
+    "queue",
+  ],
+  "Analytics & Data Processing": [
+    "athena",
+    "glue",
+    "redshift",
+    "analytics",
+    "data warehouse",
+  ],
 };
+
+function getQuizQuestion(request: TutorRequest) {
+  const question = AWS_QUIZ_BANK[request.questionNumber - 1];
+  if (!question) {
+    throw new RangeError(`Quiz question ${request.questionNumber} is not available.`);
+  }
+  return question;
+}
+
+function getDemoQuizQuestion(request: TutorRequest): string {
+  const question = getQuizQuestion(request);
+  const options = question.choices
+    .map((choice, index) => `${String.fromCharCode(65 + index)}) ${choice}`)
+    .join("\n");
+
+  return `### Question ${request.questionNumber} of ${request.quizQuestionCount}\n\n**Topic: ${question.topic}**\n\n${question.question}\n\n${options}\n\nReply with A, B, C, or D.`;
+}
+
+function getDemoQuizAnswerIndex(
+  input: string | undefined,
+  choices: readonly string[],
+) {
+  const answer = input?.trim() ?? "";
+  const letterMatch = answer.match(/^([A-D])(?:$|[\s).,:-])/i);
+  if (letterMatch) return letterMatch[1].toUpperCase().charCodeAt(0) - 65;
+  return choices.findIndex(
+    (choice) => choice.toLowerCase() === answer.toLowerCase(),
+  );
+}
 
 export class GeminiError extends Error {
   constructor(
@@ -79,6 +147,19 @@ export class GeminiError extends Error {
 }
 
 export function buildSystemPrompt(request: TutorRequest): string {
+  const serviceReferences = AWS_SERVICE_KNOWLEDGE.filter(
+    (service) => service.topic === request.profile.topic,
+  )
+    .map(
+      (service) =>
+        `- ${service.name}: ${service.purpose} Example: ${service.example}`,
+    )
+    .join("\n");
+  const quizQuestion =
+    request.mode === "quiz"
+      ? AWS_QUIZ_BANK[request.questionNumber - 1]
+      : undefined;
+
   return [
     "You are AWS CloudGuide, a patient, encouraging AWS cloud tutor.",
     "Stay focused on AWS cloud learning. For unrelated requests, politely redirect to AWS.",
@@ -86,21 +167,32 @@ export function buildSystemPrompt(request: TutorRequest): string {
     `Goal: ${request.profile.goal}. Topic: ${request.profile.topic}.`,
     `Difficulty: ${request.profile.difficulty}.`,
     `Mode: ${request.mode}. Action: ${request.action}.`,
-    `Quiz question number: ${request.questionNumber} of 5.`,
+    `Quiz question number: ${request.questionNumber} of ${request.quizQuestionCount}.`,
     `Attempt number for the current question: ${request.attempt}.`,
+    `AWS service reference for the selected topic:\n${serviceReferences}`,
     "In Learn mode, explain the topic with key features and use cases, then ask one quick check-in question.",
     "In Practice mode, ask one fresh, realistic AWS scenario at a time.",
-    "In Quiz mode, ask exactly one certification-style multiple-choice or short-answer question at a time.",
+    "In Quiz mode, use the supplied AWS question-bank item verbatim with four choices labelled A, B, C, and D; do not reveal the correct choice in the question.",
     "In Architecture mode, state a real business requirement and ask the learner to choose a suitable service design.",
     "On a hint request, give one progressive clue without revealing the answer.",
     "When evaluating a Practice or Architecture answer, do not reveal the solution on the first incorrect attempt; provide a useful hint instead. On a later attempt, explain the solution.",
-    "For Quiz answers, evaluate the answer and explain the correct choice.",
+    "For Quiz answers, accept a choice letter (A, B, C, or D, case-insensitive) or the full text of a choice as the selected answer to the most recent quiz question. Evaluate it and explain the correct choice.",
+    "For Quiz evaluations, set evaluation.topic to the topic attached to the supplied question-bank item.",
     "Adapt wording and complexity to the selected difficulty. Never claim a learner is correct without evidence.",
     "When the learner is consistently correct, make the next question slightly more challenging while respecting their selected difficulty; scaffold after mistakes.",
     "For ordinary Learn-mode questions or off-topic redirections, use evaluation status 'none'.",
     "Return only a JSON object matching the requested schema. The evaluation status must be none, correct, partial, or incorrect.",
-    "For no evaluation use correct=false and revealAnswer=false. Always set evaluation.topic to the selected topic.",
+    "For no evaluation use correct=false and revealAnswer=false. Set evaluation.topic to the selected topic, except in Quiz mode where it must be the bank question topic.",
     "Keep responses scannable with concise Markdown, bullets, and fenced code only when useful.",
+    ...(quizQuestion
+      ? [
+          `Use this question-bank item for the current quiz question. On start or next, present the question and four choices exactly; on answer, evaluate against the key and explain the result.`,
+          `Question: ${quizQuestion.question}`,
+          `Topic: ${quizQuestion.topic}`,
+          `Choices: ${quizQuestion.choices.map((choice, index) => `${String.fromCharCode(65 + index)}) ${choice}`).join(" | ")}`,
+          `Correct choice: ${String.fromCharCode(65 + quizQuestion.correctIndex)}) ${quizQuestion.choices[quizQuestion.correctIndex]}. Explanation: ${quizQuestion.explanation}`,
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -126,14 +218,36 @@ export function makeDemoReply(request: TutorRequest): TutorResponse {
   }
 
   if (request.action === "answer" && request.mode !== "learn") {
+    if (request.mode === "quiz") {
+      const question = getQuizQuestion(request);
+      const selectedIndex = getDemoQuizAnswerIndex(
+        request.input,
+        question.choices,
+      );
+      const correct = selectedIndex === question.correctIndex;
+      const correctLabel = String.fromCharCode(65 + question.correctIndex);
+
+      return {
+        provider: "demo",
+        evaluation: {
+          status: correct ? "correct" : "incorrect",
+          correct,
+          topic: question.topic,
+          revealAnswer: true,
+        },
+        message: correct
+          ? `**Correct, ${displayName}!** ${correctLabel}) ${question.choices[question.correctIndex]} is right. ${question.explanation}`
+          : `**Not quite.** The correct choice is **${correctLabel}) ${question.choices[question.correctIndex]}**. ${question.explanation}`,
+      };
+    }
+
     const answer = (request.input ?? "").toLowerCase();
     const containsExpectedTerm = (topicKeywords[topic] ?? []).some((keyword) =>
       answer.includes(keyword),
     );
     const correct = answer.trim().length > 0 && containsExpectedTerm;
     const status = correct ? "correct" : answer.trim() ? "incorrect" : "none";
-    const revealAnswer =
-      correct || request.mode === "quiz" || request.attempt > 1;
+    const revealAnswer = correct || request.attempt > 1;
 
     return {
       provider: "demo",
@@ -154,18 +268,29 @@ export function makeDemoReply(request: TutorRequest): TutorResponse {
   }
 
   if (request.action === "start" && request.mode === "learn") {
+    const serviceNotes = AWS_SERVICE_KNOWLEDGE.filter(
+      (service) => service.topic === topic,
+    )
+      .map(
+        (service) =>
+          `- **${service.name}:** ${service.purpose} Example: ${service.example}`,
+      )
+      .join("\n");
     return {
       provider: "demo",
       evaluation,
-      message: `## ${topic}\n\nHi ${displayName}! Imagine ${guide.analogy}. That’s a useful first way to think about **${guide.anchor}**.\n\n- **What to remember:** Match each service to the job it is designed to do.\n- **Why it matters:** Good AWS designs balance reliability, security, and cost.\n- **At your ${request.profile.difficulty.toLowerCase()} level:** Start with the requirement, then compare the relevant AWS services.\n\n**Quick check-in:** What is one requirement you would clarify before choosing an AWS service?`,
+      message: `## ${topic}\n\nHi ${displayName}! Imagine ${guide.analogy}. That’s a useful first way to think about **${guide.anchor}**.\n\n### AWS services in this area\n${serviceNotes}\n\n- **What to remember:** Match each service to the job it is designed to do.\n- **Why it matters:** Good AWS designs balance reliability, security, and cost.\n- **At your ${request.profile.difficulty.toLowerCase()} level:** Start with the requirement, then compare the relevant AWS services.\n\n**Quick check-in:** What is one requirement you would clarify before choosing an AWS service?`,
     };
   }
 
-  if (request.action === "start" && request.mode === "quiz") {
+  if (
+    (request.action === "start" || request.action === "next") &&
+    request.mode === "quiz"
+  ) {
     return {
       provider: "demo",
       evaluation,
-      message: `### Question ${request.questionNumber} of 5\n\nA team is studying **${topic}**. Which AWS capability would best fit a requirement in this area, and why? Reply with the service name and one reason.\n\n*Demo mode creates a topic-focused prompt. Add a Gemini key for fresh, certification-style questions.*`,
+      message: `${getDemoQuizQuestion(request)}\n\n*This quiz uses the CloudGuide AWS service question bank.*`,
     };
   }
 
@@ -181,7 +306,7 @@ export function makeDemoReply(request: TutorRequest): TutorResponse {
     return {
       provider: "demo",
       evaluation,
-      message: `## ${request.mode === "quiz" ? `Question ${request.questionNumber} of 5` : "Your scenario"}\n\nA team needs to solve a problem involving **${topic}**. Which AWS service or design would you choose, and what requirement led you to that choice?\n\n*For more specific, dynamically generated scenarios, add a Gemini API key.*`,
+      message: `## Your scenario\n\nA team needs to solve a problem involving **${topic}**. Which AWS service or design would you choose, and what requirement led you to that choice?\n\n*For more specific, dynamically generated scenarios, add a Gemini API key.*`,
     };
   }
 

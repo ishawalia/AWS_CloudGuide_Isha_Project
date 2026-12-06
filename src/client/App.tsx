@@ -24,7 +24,12 @@ import {
 } from "lucide-react";
 import { GOALS, MODE_DETAILS, TOPICS } from "../shared/curriculum.js";
 import { summarizeProgress, updateProgress } from "../shared/progress.js";
-import { DIFFICULTIES } from "../shared/types.js";
+import {
+  DEFAULT_QUIZ_QUESTION_COUNT,
+  DIFFICULTIES,
+  MAX_QUIZ_QUESTION_COUNT,
+  MIN_QUIZ_QUESTION_COUNT,
+} from "../shared/types.js";
 import type {
   AnswerEvaluation,
   ConversationEntry,
@@ -171,6 +176,10 @@ function App() {
   const [quizAnswered, setQuizAnswered] = useState(0);
   const [quizCorrect, setQuizCorrect] = useState(0);
   const [quizQuestionAnswered, setQuizQuestionAnswered] = useState(false);
+  const [quizQuestionCount, setQuizQuestionCount] = useState(
+    DEFAULT_QUIZ_QUESTION_COUNT,
+  );
+  const [quizStarted, setQuizStarted] = useState(false);
   const [questionAttempt, setQuestionAttempt] = useState(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const requestLock = useRef(false);
@@ -243,7 +252,9 @@ function App() {
     }));
     const questionNumber =
       requestedQuestionNumber ??
-      (requestedMode === "quiz" ? Math.min(quizAnswered + 1, 5) : 1);
+      (requestedMode === "quiz"
+        ? Math.min(quizAnswered + 1, quizQuestionCount)
+        : 1);
     const request: TutorRequest = {
       profile: learnerProfile,
       mode: requestedMode,
@@ -251,6 +262,7 @@ function App() {
       ...(input ? { input } : {}),
       attempt: action === "answer" ? questionAttempt + 1 : 1,
       questionNumber,
+      quizQuestionCount,
       history,
     };
 
@@ -285,12 +297,16 @@ function App() {
         if (reply.evaluation.correct) {
           setCorrectAnswers((current) => current + 1);
           if (requestedMode === "quiz") {
-            setQuizCorrect((current) => Math.min(current + 1, 5));
+            setQuizCorrect((current) =>
+              Math.min(current + 1, quizQuestionCount),
+            );
           }
         }
         setQuestionAttempt((current) => current + 1);
         if (requestedMode === "quiz") {
-          setQuizAnswered((current) => Math.min(current + 1, 5));
+          setQuizAnswered((current) =>
+            Math.min(current + 1, quizQuestionCount),
+          );
           setQuizQuestionAnswered(true);
         }
       } else if (action === "start" || action === "next") {
@@ -298,6 +314,9 @@ function App() {
         if (requestedMode === "quiz") setQuizQuestionAnswered(false);
       }
     } catch (error) {
+      if (requestedMode === "quiz" && action === "start") {
+        setQuizStarted(false);
+      }
       setErrorMessage(
         error instanceof Error ? error.message : "The tutor request failed.",
       );
@@ -322,14 +341,20 @@ function App() {
       setQuizAnswered(0);
       setQuizCorrect(0);
       setQuizQuestionAnswered(false);
+      setQuizStarted(false);
+      return;
     }
-    void requestTutor(
-      nextMode,
-      "start",
-      undefined,
-      profile,
-      nextMode === "quiz" ? 1 : undefined,
-    );
+    void requestTutor(nextMode, "start");
+  }
+
+  function startQuiz() {
+    if (busy || !serverAvailable) return;
+    setQuizAnswered(0);
+    setQuizCorrect(0);
+    setQuizQuestionAnswered(false);
+    setQuizStarted(true);
+    setQuestionAttempt(0);
+    void requestTutor("quiz", "start", undefined, profile, 1);
   }
 
   function submitAnswer(event: FormEvent<HTMLFormElement>) {
@@ -337,8 +362,9 @@ function App() {
     const answer = draft.trim();
     if (
       !answer ||
-      busy ||
-      (mode === "quiz" && (quizQuestionAnswered || quizAnswered >= 5))
+      !canAnswer ||
+      (mode === "quiz" &&
+        (quizQuestionAnswered || quizAnswered >= quizQuestionCount))
     ) return;
 
     setDraft("");
@@ -357,11 +383,13 @@ function App() {
     setQuizAnswered(0);
     setQuizCorrect(0);
     setQuizQuestionAnswered(false);
+    setQuizStarted(false);
     setShowSummary(false);
     setErrorMessage("");
   }
 
-  const canAnswer = serverAvailable && !busy;
+  const canRequest = serverAvailable && !busy;
+  const canAnswer = canRequest && (mode !== "quiz" || quizStarted);
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -511,12 +539,49 @@ function App() {
 
             <div className="mode-caption">
               <span>{MODE_DETAILS.find((item) => item.id === mode)?.description}</span>
-              {mode === "quiz" && (
+              {mode === "quiz" && quizStarted && (
                 <span className="quiz-progress">
-                  <span>{quizAnswered}</span> / 5 answered
+                  <span>{quizAnswered}</span> / {quizQuestionCount} answered
                 </span>
               )}
             </div>
+
+            {mode === "quiz" && !quizStarted && (
+              <div className="quiz-setup">
+                <label htmlFor="quiz-question-count">Number of questions</label>
+                <select
+                  id="quiz-question-count"
+                  disabled={!canRequest}
+                  onChange={(event) =>
+                    setQuizQuestionCount(Number(event.currentTarget.value))
+                  }
+                  value={quizQuestionCount}
+                >
+                  {Array.from(
+                    {
+                      length:
+                        MAX_QUIZ_QUESTION_COUNT -
+                        MIN_QUIZ_QUESTION_COUNT +
+                        1,
+                    },
+                    (_, index) => MIN_QUIZ_QUESTION_COUNT + index,
+                  ).map((count) => (
+                    <option key={count} value={count}>{count}</option>
+                  ))}
+                </select>
+                <span className="quiz-coverage">
+                  Questions span core AWS services and concepts.
+                </span>
+                <button
+                  className="quiz-start-button"
+                  disabled={!canRequest}
+                  onClick={startQuiz}
+                  type="button"
+                >
+                  Start quiz
+                </button>
+              </div>
+            )}
 
             {provider === "demo" && (
               <div className="demo-notice" role="status">
@@ -587,24 +652,31 @@ function App() {
                   </div>
                 </div>
               )}
-              {mode === "quiz" && quizAnswered >= 5 && (
-                <div className="quiz-complete" role="status">
-                  <Trophy size={20} />
-                  <div>
-                    <strong>Quiz complete</strong>
-                    <span>
-                      Quiz score: {quizCorrect} of 5 correct ({Math.round((quizCorrect / 5) * 100)}%). Open your summary to review your next step.
-                    </span>
+              {mode === "quiz" &&
+                quizStarted &&
+                quizAnswered >= quizQuestionCount && (
+                  <div className="quiz-complete" role="status">
+                    <Trophy size={20} />
+                    <div>
+                      <strong>Quiz complete</strong>
+                      <span>
+                        Quiz score: {quizCorrect} of {quizQuestionCount} correct ({Math.round((quizCorrect / quizQuestionCount) * 100)}%). Open your summary to review your next step.
+                      </span>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
               <div ref={chatEndRef} />
             </div>
 
             <div className="quick-actions">
               <button
                 className="secondary-button"
-                disabled={!canAnswer || mode === "learn" || mode === "quiz" || quizAnswered >= 5}
+                disabled={
+                  !canAnswer ||
+                  mode === "learn" ||
+                  mode === "quiz" ||
+                  quizAnswered >= quizQuestionCount
+                }
                 onClick={() => void requestTutor(mode, "hint")}
                 type="button"
               >
@@ -615,7 +687,9 @@ function App() {
                 disabled={
                   !canAnswer ||
                   mode === "learn" ||
-                  (mode === "quiz" && (!quizQuestionAnswered || quizAnswered >= 5))
+                  (mode === "quiz" &&
+                    (!quizQuestionAnswered ||
+                      quizAnswered >= quizQuestionCount))
                 }
                 onClick={() => void requestTutor(mode, "next")}
                 type="button"
@@ -637,9 +711,11 @@ function App() {
                   }
                 }}
                 placeholder={
-                  mode === "learn"
-                    ? "Ask about an AWS concept…"
-                    : "Type your answer or reasoning…"
+                  mode === "quiz"
+                    ? "Choose A, B, C, or D…"
+                    : mode === "learn"
+                      ? "Ask about an AWS concept…"
+                      : "Type your answer or reasoning…"
                 }
                 rows={1}
                 value={draft}
@@ -651,7 +727,9 @@ function App() {
                 disabled={
                   !draft.trim() ||
                   !canAnswer ||
-                  (mode === "quiz" && (quizQuestionAnswered || quizAnswered >= 5))
+                  (mode === "quiz" &&
+                    (quizQuestionAnswered ||
+                      quizAnswered >= quizQuestionCount))
                 }
                 type="submit"
               >

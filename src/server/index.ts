@@ -5,7 +5,13 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { GOALS, TOPICS } from "../shared/curriculum.js";
-import { DIFFICULTIES, MODES } from "../shared/types.js";
+import {
+  DEFAULT_QUIZ_QUESTION_COUNT,
+  DIFFICULTIES,
+  MAX_QUIZ_QUESTION_COUNT,
+  MIN_QUIZ_QUESTION_COUNT,
+  MODES,
+} from "../shared/types.js";
 import { GeminiError, generateTutorReply } from "./tutor.js";
 
 const tutorRequestSchema = z.object({
@@ -19,7 +25,13 @@ const tutorRequestSchema = z.object({
   action: z.enum(["start", "answer", "hint", "next"]),
   input: z.string().max(2_000).optional(),
   attempt: z.number().int().min(1).max(10),
-  questionNumber: z.number().int().min(1).max(5),
+  questionNumber: z.number().int().min(1).max(MAX_QUIZ_QUESTION_COUNT),
+  quizQuestionCount: z
+    .number()
+    .int()
+    .min(MIN_QUIZ_QUESTION_COUNT)
+    .max(MAX_QUIZ_QUESTION_COUNT)
+    .default(DEFAULT_QUIZ_QUESTION_COUNT),
   history: z
     .array(
       z.object({
@@ -28,6 +40,17 @@ const tutorRequestSchema = z.object({
       }),
     )
     .max(8),
+}).superRefine((request, context) => {
+  if (
+    request.mode === "quiz" &&
+    request.questionNumber > request.quizQuestionCount
+  ) {
+    context.addIssue({
+      code: "custom",
+      path: ["questionNumber"],
+      message: "Question number cannot exceed the selected quiz length.",
+    });
+  }
 });
 
 const app = express();

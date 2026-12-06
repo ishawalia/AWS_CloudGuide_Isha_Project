@@ -3,18 +3,17 @@
 ## Scope
 
 - Unit tests cover progress updates, tutor behavior, and all 15 expected answers in the shared test question bank.
-- Playwright regression tests use bank entries for a hinted practice retry and five-question quiz, plus session-summary and narrow-screen checks.
+- Playwright regression tests use bank entries for a hinted practice retry and the configurable AWS services quiz, plus service-lesson, session-summary, and narrow-screen checks.
 - Production build/type-check verifies the browser bundle and shared/server TypeScript.
 
 ## Results
 
-Final verification:
+Latest verification:
 
 - `npm run build` — passed TypeScript checks and created the production Vite build.
-- `npm run test:bank` — 16 tests passed: bank shape/suite distribution plus all 15 expected-answer checks.
-- `npm run test` — 25 unit tests passed.
-- `npm run test:e2e` — 3 Chromium tests passed, including a narrow-screen layout, progressive practice hint, five-question quiz, and quiz restart.
-- `npm run test:local` — full build, unit, and regression workflow passed.
+- `npm run test:bank` — validates the 15 test-fixture questions.
+- `npm run test` — includes the 20-question AWS service bank and tutor behavior tests.
+- `npm run test:e2e` — Chromium tests cover a narrow-screen layout, progressive practice hint, AWS service lessons, configurable quiz, and quiz restart.
 - `npm audit` — zero vulnerabilities.
 - Production smoke test — `/api/health` returned `ok` in demo mode and the built app shell returned HTTP 200.
 - UI/UX Word report — generated and verified as a valid DOCX archive.

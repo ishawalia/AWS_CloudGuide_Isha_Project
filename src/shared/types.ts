@@ -4,6 +4,10 @@ export type LearningMode = (typeof MODES)[number];
 export const DIFFICULTIES = ["Beginner", "Intermediate", "Advanced"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
+export const MIN_QUIZ_QUESTION_COUNT = 1;
+export const MAX_QUIZ_QUESTION_COUNT = 20;
+export const DEFAULT_QUIZ_QUESTION_COUNT = 20;
+
 export interface LearnerProfile {
   name: string;
   goal: string;
@@ -39,6 +43,7 @@ export interface TutorRequest {
   input?: string;
   attempt: number;
   questionNumber: number;
+  quizQuestionCount: number;
   history: ConversationEntry[];
 }
 

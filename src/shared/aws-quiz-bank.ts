@@ -1,0 +1,273 @@
+import type { LearningTopic } from "./curriculum.js";
+
+export interface AWSQuizQuestion {
+  id: string;
+  topic: LearningTopic;
+  question: string;
+  choices: readonly [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  explanation: string;
+}
+
+export const AWS_QUIZ_BANK = [
+  {
+    id: "ec2-instance",
+    topic: "Compute & Serverless",
+    question: "Which AWS service provides resizable virtual servers in the cloud?",
+    choices: [
+      "Amazon S3",
+      "Amazon EC2",
+      "AWS IAM",
+      "Amazon Route 53",
+    ],
+    correctIndex: 1,
+    explanation: "Amazon EC2 provides virtual server instances with configurable compute, memory, and storage options.",
+  },
+  {
+    id: "s3-object-storage",
+    topic: "Storage & Databases",
+    question: "A team needs durable object storage for images, backups, and data files. Which service is designed for this?",
+    choices: [
+      "Amazon S3",
+      "Amazon EBS",
+      "Amazon EFS",
+      "Amazon RDS",
+    ],
+    correctIndex: 0,
+    explanation: "Amazon S3 stores objects in buckets and is commonly used for backups, media, data lakes, and static assets.",
+  },
+  {
+    id: "iam-role",
+    topic: "Networking & Security",
+    question: "How should an application on EC2 receive temporary permission to read one S3 bucket?",
+    choices: [
+      "Store the AWS account root credentials in the application",
+      "Make the S3 bucket public",
+      "Attach an IAM role with a least-privilege policy to the instance",
+      "Add the EC2 instance to a Route 53 hosted zone",
+    ],
+    correctIndex: 2,
+    explanation: "An IAM role supplies temporary credentials, and a least-privilege policy can limit access to the required bucket.",
+  },
+  {
+    id: "lambda-events",
+    topic: "Compute & Serverless",
+    question: "Which service runs code in response to events without requiring you to manage the underlying servers?",
+    choices: [
+      "Amazon EC2",
+      "Amazon EBS",
+      "Amazon RDS",
+      "AWS Lambda",
+    ],
+    correctIndex: 3,
+    explanation: "AWS Lambda runs functions in response to configured events while AWS manages the execution infrastructure.",
+  },
+  {
+    id: "ebs-block-storage",
+    topic: "Storage & Databases",
+    question: "An EC2 instance needs a persistent block-storage volume for its operating system. Which service fits?",
+    choices: [
+      "Amazon S3",
+      "Amazon EBS",
+      "Amazon SQS",
+      "Amazon CloudFront",
+    ],
+    correctIndex: 1,
+    explanation: "Amazon EBS provides block-storage volumes that can be attached to EC2 instances.",
+  },
+  {
+    id: "rds-relational",
+    topic: "Storage & Databases",
+    question: "Which service helps run a managed relational database while AWS handles common database administration tasks?",
+    choices: [
+      "Amazon RDS",
+      "Amazon DynamoDB",
+      "Amazon S3",
+      "Amazon EFS",
+    ],
+    correctIndex: 0,
+    explanation: "Amazon RDS manages relational database engines and automates common tasks such as backups and maintenance.",
+  },
+  {
+    id: "dynamodb-nosql",
+    topic: "Storage & Databases",
+    question: "Which AWS database is a managed NoSQL key-value and document database?",
+    choices: [
+      "Amazon Redshift",
+      "Amazon RDS",
+      "Amazon DynamoDB",
+      "Amazon EBS",
+    ],
+    correctIndex: 2,
+    explanation: "Amazon DynamoDB is a managed NoSQL database that supports key-value and document data models.",
+  },
+  {
+    id: "vpc-network",
+    topic: "Networking & Security",
+    question: "Which service provides a logically isolated network where you configure subnets and route tables?",
+    choices: [
+      "AWS CloudTrail",
+      "Amazon VPC",
+      "Amazon S3",
+      "AWS Budgets",
+    ],
+    correctIndex: 1,
+    explanation: "Amazon VPC provides a logically isolated network with configurable IP ranges, subnets, and routing.",
+  },
+  {
+    id: "security-group",
+    topic: "Networking & Security",
+    question: "Which statement about EC2 security groups is correct?",
+    choices: [
+      "They are object-storage policies attached to S3 buckets",
+      "They provide DNS registration for internet domains",
+      "They are stateless rules applied only to an entire Region",
+      "They act as stateful traffic controls associated with network interfaces",
+    ],
+    correctIndex: 3,
+    explanation: "Security groups are stateful virtual firewalls associated with resources such as EC2 network interfaces.",
+  },
+  {
+    id: "route53-dns",
+    topic: "Networking & Security",
+    question: "A company needs DNS hosting and routing for its public domain. Which service should it use?",
+    choices: [
+      "Amazon Route 53",
+      "Amazon CloudWatch",
+      "AWS KMS",
+      "Amazon SQS",
+    ],
+    correctIndex: 0,
+    explanation: "Amazon Route 53 provides DNS services, including hosted zones and routing policies.",
+  },
+  {
+    id: "cloudfront-cdn",
+    topic: "Networking & Security",
+    question: "Which service caches and delivers content through a global content delivery network?",
+    choices: [
+      "Amazon VPC",
+      "Amazon RDS",
+      "Amazon CloudFront",
+      "AWS CloudTrail",
+    ],
+    correctIndex: 2,
+    explanation: "Amazon CloudFront uses edge locations to cache and deliver content closer to viewers.",
+  },
+  {
+    id: "load-balancing",
+    topic: "Compute & Serverless",
+    question: "Which service distributes incoming application traffic across healthy targets?",
+    choices: [
+      "AWS Config",
+      "Elastic Load Balancing",
+      "Amazon S3",
+      "AWS Cost Explorer",
+    ],
+    correctIndex: 1,
+    explanation: "Elastic Load Balancing distributes traffic across registered targets and can route traffic only to healthy targets.",
+  },
+  {
+    id: "ec2-auto-scaling",
+    topic: "Compute & Serverless",
+    question: "Which capability can add or remove EC2 instances to help maintain a desired capacity?",
+    choices: [
+      "EC2 Auto Scaling",
+      "Amazon Route 53",
+      "AWS CloudTrail",
+      "Amazon EFS",
+    ],
+    correctIndex: 0,
+    explanation: "EC2 Auto Scaling maintains a desired number of instances and can adjust capacity using scaling policies.",
+  },
+  {
+    id: "cloudwatch-monitoring",
+    topic: "Management, Monitoring & Governance",
+    question: "Which service collects AWS metrics and logs and can trigger alarms when thresholds are crossed?",
+    choices: [
+      "AWS IAM",
+      "Amazon SNS",
+      "Amazon S3",
+      "Amazon CloudWatch",
+    ],
+    correctIndex: 3,
+    explanation: "Amazon CloudWatch monitors metrics and logs and supports alarms, dashboards, and operational responses.",
+  },
+  {
+    id: "cloudtrail-audit",
+    topic: "Management, Monitoring & Governance",
+    question: "Which service records AWS account activity and API events for auditing?",
+    choices: [
+      "Amazon CloudFront",
+      "AWS CloudTrail",
+      "Amazon EBS",
+      "AWS Lambda",
+    ],
+    correctIndex: 1,
+    explanation: "AWS CloudTrail records account activity, including API calls, which helps answer who did what and when.",
+  },
+  {
+    id: "kms-encryption-keys",
+    topic: "Networking & Security",
+    question: "Which service helps create and control cryptographic keys used to encrypt AWS resources?",
+    choices: [
+      "Amazon Route 53",
+      "Amazon SQS",
+      "AWS Key Management Service (AWS KMS)",
+      "Amazon ECS",
+    ],
+    correctIndex: 2,
+    explanation: "AWS KMS creates and manages cryptographic keys and integrates with many AWS services for encryption.",
+  },
+  {
+    id: "sqs-queue",
+    topic: "Application Integration & Messaging",
+    question: "Which service lets one application component queue messages for another component to process later?",
+    choices: [
+      "Amazon Simple Queue Service (Amazon SQS)",
+      "Amazon CloudFront",
+      "Amazon RDS",
+      "AWS Config",
+    ],
+    correctIndex: 0,
+    explanation: "Amazon SQS provides message queues that help decouple application components and buffer work.",
+  },
+  {
+    id: "sns-publish-subscribe",
+    topic: "Application Integration & Messaging",
+    question: "Which service is commonly used to publish a message and fan it out to multiple subscribers?",
+    choices: [
+      "Amazon EBS",
+      "Amazon SNS",
+      "Amazon VPC",
+      "Amazon Redshift",
+    ],
+    correctIndex: 1,
+    explanation: "Amazon SNS is a publish/subscribe messaging service that can deliver notifications to multiple subscribers.",
+  },
+  {
+    id: "regions-availability-zones",
+    topic: "Cloud Concepts & Global Infrastructure",
+    question: "Which statement best describes the relationship between an AWS Region and its Availability Zones?",
+    choices: [
+      "A Region is a single data center and an Availability Zone is an AWS account",
+      "Availability Zones are global DNS names shared by all Regions",
+      "A Region is a geographic area containing multiple isolated Availability Zones",
+      "A Region is a pricing plan and an Availability Zone is a support tier",
+    ],
+    correctIndex: 2,
+    explanation: "An AWS Region is a separate geographic area and contains multiple isolated Availability Zones.",
+  },
+  {
+    id: "cost-explorer",
+    topic: "Cost Optimization & Well-Architected",
+    question: "Which service helps visualize and analyze historical and forecast AWS spending?",
+    choices: [
+      "AWS CloudTrail",
+      "AWS Cost Explorer",
+      "Amazon EKS",
+      "Amazon Route 53",
+    ],
+    correctIndex: 1,
+    explanation: "AWS Cost Explorer helps analyze AWS costs and usage over time and explore forecasts.",
+  },
+] satisfies readonly AWSQuizQuestion[];

@@ -1,4 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AWS_QUIZ_BANK } from "../../src/shared/aws-quiz-bank.js";
+import { AWS_SERVICE_KNOWLEDGE } from "../../src/shared/curriculum.js";
+import { MAX_QUIZ_QUESTION_COUNT } from "../../src/shared/types.js";
 import { buildSystemPrompt, generateTutorReply, makeDemoReply } from "../../src/server/tutor.js";
 import type { TutorRequest } from "../../src/shared/types.js";
 
@@ -13,6 +16,7 @@ const baseRequest: TutorRequest = {
   action: "start",
   attempt: 1,
   questionNumber: 1,
+  quizQuestionCount: 5,
   history: [],
 };
 
@@ -68,7 +72,7 @@ describe("AWS tutor prompts and demo provider", () => {
     expect(secondAttempt.message).toContain("Amazon S3, Amazon EBS");
   });
 
-  it("grades a valid topic answer and provides five-question quiz framing", () => {
+  it("frames configurable multiple-choice quizzes and grades letter answers", () => {
     const answer = makeDemoReply({
       ...baseRequest,
       action: "answer",
@@ -80,13 +84,89 @@ describe("AWS tutor prompts and demo provider", () => {
       action: "start",
       mode: "quiz",
       questionNumber: 3,
+      quizQuestionCount: 20,
+    });
+    const correctChoice = makeDemoReply({
+      ...baseRequest,
+      action: "answer",
+      mode: "quiz",
+      input: "c",
+      questionNumber: 3,
+      quizQuestionCount: 20,
+    });
+    const incorrectChoice = makeDemoReply({
+      ...baseRequest,
+      action: "answer",
+      mode: "quiz",
+      input: "a",
+      questionNumber: 3,
+      quizQuestionCount: 20,
     });
 
     expect(answer.evaluation).toMatchObject({
       status: "correct",
       correct: true,
     });
-    expect(quiz.message).toContain("Question 3 of 5");
+    expect(quiz.message).toContain("Question 3 of 20");
+    expect(quiz.message).toContain("IAM");
+    expect(quiz.message).toContain("A)");
+    expect(quiz.message).toContain("D)");
+    expect(correctChoice.evaluation).toMatchObject({
+      status: "correct",
+      correct: true,
+    });
+    expect(incorrectChoice.evaluation).toMatchObject({
+      status: "incorrect",
+      correct: false,
+    });
+    const quizPrompt = buildSystemPrompt({
+      ...baseRequest,
+      mode: "quiz",
+      questionNumber: 3,
+      quizQuestionCount: 20,
+    });
+    expect(quizPrompt).toContain("four choices labelled A, B, C, and D");
+    expect(quizPrompt).toContain(AWS_QUIZ_BANK[2].question);
+    expect(quizPrompt).toContain(
+      `Correct choice: C) ${AWS_QUIZ_BANK[2].choices[2]}`,
+    );
+  });
+
+  it("provides 20 unique bank questions and grades each correct letter", () => {
+    expect(AWS_QUIZ_BANK).toHaveLength(MAX_QUIZ_QUESTION_COUNT);
+    expect(new Set(AWS_QUIZ_BANK.map((question) => question.id)).size).toBe(
+      AWS_QUIZ_BANK.length,
+    );
+
+    AWS_QUIZ_BANK.forEach((question, index) => {
+      expect(question.choices).toHaveLength(4);
+      const correctLetter = String.fromCharCode(97 + question.correctIndex);
+      const reply = makeDemoReply({
+        ...baseRequest,
+        mode: "quiz",
+        action: "answer",
+        input: correctLetter,
+        questionNumber: index + 1,
+        quizQuestionCount: MAX_QUIZ_QUESTION_COUNT,
+      });
+
+      expect(reply.evaluation).toMatchObject({
+        status: "correct",
+        correct: true,
+        topic: question.topic,
+      });
+    });
+  });
+
+  it("includes service-specific knowledge in the tutor context", () => {
+    const storageNotes = AWS_SERVICE_KNOWLEDGE.filter(
+      (service) => service.topic === "Storage & Databases",
+    );
+    const prompt = buildSystemPrompt(baseRequest);
+
+    expect(storageNotes.map((service) => service.name)).toContain("Amazon S3");
+    expect(prompt).toContain("Amazon S3");
+    expect(prompt).toContain("Amazon RDS");
   });
 
   it("uses the demo explicitly when no Gemini key is configured", async () => {
