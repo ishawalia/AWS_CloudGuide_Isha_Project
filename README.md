@@ -23,6 +23,8 @@ To enable AI-generated lessons and contextual evaluation, set `GEMINI_API_KEY` i
 
 When Gemini is enabled, the selected AWS goal/topic/difficulty, relevant service reference, current quiz-bank question, and recent conversation are sent to Gemini for a response. The learner name and saved progress stay in the browser. Quiz mode defaults to 20 questions and accepts A, B, C, or D (or the matching choice text). After each quiz, a learning summary shows the correct-answer count and explanations for the questions covered.
 
+After three evaluated Practice answers, the tutor recommends [AWS Educate](https://aws.amazon.com/education/awseducate/), which offers free, self-paced learning and hands-on labs.
+
 ## Build and tests
 
 ```powershell

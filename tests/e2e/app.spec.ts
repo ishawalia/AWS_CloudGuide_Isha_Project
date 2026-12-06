@@ -8,7 +8,7 @@ function getBankQuestion(id: string) {
   return question;
 }
 
-test("personalizes the tutor and gives a progressive practice hint", async ({ page }) => {
+test("personalizes the tutor, gives practice hints, and recommends AWS Educate", async ({ page }) => {
   const question = getBankQuestion("regression-02");
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /learn cloud/i })).toBeVisible();
@@ -28,6 +28,19 @@ test("personalizes the tutor and gives a progressive practice hint", async ({ pa
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByText("Correct direction, Sam.", { exact: false })).toBeVisible();
   await expect(page.getByText("Questions answered")).toHaveCount(1);
+
+  const educateLink = page.getByRole("link", {
+    name: "Visit the free AWS Educate portal",
+  });
+  await expect(educateLink).toHaveCount(0);
+  await page.getByRole("button", { name: "Next question" }).click();
+  await page.getByLabel("Your AWS question or answer").fill(question.expectedAnswer);
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(educateLink).toHaveAttribute(
+    "href",
+    "https://aws.amazon.com/education/awseducate/",
+  );
+  await expect(educateLink).toHaveAttribute("target", "_blank");
 
   await page.getByRole("button", { name: /end session/i }).click();
   await expect(page.getByRole("dialog")).toContainText("YOUR AWS STUDY SUMMARY");

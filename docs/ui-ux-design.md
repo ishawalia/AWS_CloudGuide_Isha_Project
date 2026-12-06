@@ -20,6 +20,7 @@ The primary audience is college learners, new cloud engineers, DevOps beginners,
 - Learn explains the topic with an analogy and follows with a quick check-in.
 - Practice and Architecture present one scenario at a time; the tutor can offer a progressive hint before revealing a solution.
 - Quiz offers a 1–20 question selector (default 20), uses the curated AWS service question bank, accepts A–D answers, disables duplicate answers while each question is being evaluated, and shows a completion summary with the score and key takeaways from every question.
+- After three evaluated Practice answers, a contextual recommendation links learners to AWS Educate's free, self-paced learning and hands-on labs.
 - Profile choices update the tutor context. Profile and progress are saved on the current device using localStorage.
 - A provider badge distinguishes configured Gemini AI from the limited local demo. Provider failures are visible and do not silently become demo answers.
 - When Gemini is enabled, the UI explains that topic and recent answer context are sent to Gemini; the learner name remains local.

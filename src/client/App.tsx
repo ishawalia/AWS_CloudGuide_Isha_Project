@@ -181,6 +181,7 @@ function App() {
     DEFAULT_QUIZ_QUESTION_COUNT,
   );
   const [quizStarted, setQuizStarted] = useState(false);
+  const [practiceAnswersEvaluated, setPracticeAnswersEvaluated] = useState(0);
   const [questionAttempt, setQuestionAttempt] = useState(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const requestLock = useRef(false);
@@ -295,6 +296,9 @@ function App() {
       if (action === "answer" && reply.evaluation.status !== "none") {
         setProgress((current) => updateProgress(current, reply.evaluation));
         setTotalQuestions((current) => current + 1);
+        if (requestedMode === "practice") {
+          setPracticeAnswersEvaluated((current) => current + 1);
+        }
         if (reply.evaluation.correct) {
           setCorrectAnswers((current) => current + 1);
           if (requestedMode === "quiz") {
@@ -385,6 +389,7 @@ function App() {
     setQuizCorrect(0);
     setQuizQuestionAnswered(false);
     setQuizStarted(false);
+    setPracticeAnswersEvaluated(0);
     setShowSummary(false);
     setErrorMessage("");
   }
@@ -644,6 +649,29 @@ function App() {
                   </div>
                 </article>
               ))}
+              {practiceAnswersEvaluated >= 3 && (
+                <aside
+                  aria-label="Free AWS learning recommendation"
+                  className="practice-resource"
+                  role="note"
+                >
+                  <Sparkles aria-hidden="true" size={17} />
+                  <div>
+                    <strong>Ready to learn more?</strong>
+                    <p>
+                      After these practice questions, explore AWS Educate for free,
+                      self-paced learning and hands-on labs.
+                    </p>
+                    <a
+                      href="https://aws.amazon.com/education/awseducate/"
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      Visit the free AWS Educate portal <ArrowRight size={13} />
+                    </a>
+                  </div>
+                </aside>
+              )}
               {busy && (
                 <div className="message-row" role="status">
                   <div className="tutor-avatar"><Cloud size={17} /></div>
