@@ -204,7 +204,7 @@ async function requestGemini(request: TutorRequest): Promise<TutorReply> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return makeDemoReply(request);
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   if (!/^gemini-[a-zA-Z0-9._-]+$/.test(model)) {
     throw new GeminiError("GEMINI_MODEL contains an invalid model name.", 500);
   }

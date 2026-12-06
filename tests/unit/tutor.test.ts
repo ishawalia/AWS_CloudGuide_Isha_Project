@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildSystemPrompt, generateTutorReply, makeDemoReply } from "../../src/server/tutor.js";
 import type { TutorRequest } from "../../src/shared/types.js";
 
@@ -18,6 +18,8 @@ const baseRequest: TutorRequest = {
 
 afterEach(() => {
   delete process.env.GEMINI_API_KEY;
+  delete process.env.GEMINI_MODEL;
+  vi.restoreAllMocks();
 });
 
 describe("AWS tutor prompts and demo provider", () => {
@@ -90,5 +92,45 @@ describe("AWS tutor prompts and demo provider", () => {
   it("uses the demo explicitly when no Gemini key is configured", async () => {
     const reply = await generateTutorReply(baseRequest);
     expect(reply.provider).toBe("demo");
+  });
+
+  it("uses the current Gemini Flash-Lite model by default", async () => {
+    process.env.GEMINI_API_KEY = "test-api-key";
+    delete process.env.GEMINI_MODEL;
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      message: "Amazon S3 stores objects in buckets.",
+                      evaluation: {
+                        status: "none",
+                        correct: false,
+                        topic: "Storage & Databases",
+                        revealAnswer: false,
+                      },
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    await generateTutorReply(baseRequest);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "/models/gemini-3.5-flash-lite:generateContent",
+      ),
+      expect.any(Object),
+    );
   });
 });
