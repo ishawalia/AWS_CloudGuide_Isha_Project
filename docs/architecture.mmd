@@ -1,0 +1,13 @@
+flowchart LR
+    Learner[Learner] -->|Profile, mode, answers| React[React + Vite client]
+    React -->|HTTPS /api/tutor| Express[Express API]
+    Express --> Validate[Zod request validation]
+    Validate --> Tutor[AWS tutor prompt + response validation]
+    Tutor -->|GEMINI_API_KEY configured| Gemini[Gemini API]
+    Tutor -->|No key configured| Demo[Clearly labeled demo tutor]
+    Gemini --> Express
+    Demo --> Express
+    Express -->|Tutor response| React
+    React -->|Profile and progress| Storage[Browser localStorage]
+    React -->|Production static files| Render[Render web service]
+    Express -->|Health + API| Render

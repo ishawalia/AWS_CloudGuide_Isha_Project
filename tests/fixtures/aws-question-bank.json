@@ -1,0 +1,197 @@
+[
+  {
+    "id": "unit-01",
+    "suite": "unit",
+    "topic": "Cloud Concepts & Global Infrastructure",
+    "difficulty": "Beginner",
+    "question": "Why might a production application use multiple Availability Zones within an AWS Region?",
+    "expectedAnswer": "Deploying across multiple Availability Zones in a Region helps an application remain available if one zone has an outage.",
+    "evaluationKeywords": ["availability zone", "region"],
+    "expectedCriteria": [
+      "Distinguishes an Availability Zone from a Region.",
+      "Connects multiple zones with resilience to a single-zone failure."
+    ]
+  },
+  {
+    "id": "unit-02",
+    "suite": "unit",
+    "topic": "Compute & Serverless",
+    "difficulty": "Beginner",
+    "question": "Which AWS service runs code in response to events without requiring you to manage servers?",
+    "expectedAnswer": "AWS Lambda runs code on demand in response to events, so the learner does not manage the underlying servers.",
+    "evaluationKeywords": ["lambda"],
+    "expectedCriteria": [
+      "Identifies AWS Lambda.",
+      "Explains event-driven execution or managed infrastructure."
+    ]
+  },
+  {
+    "id": "unit-03",
+    "suite": "unit",
+    "topic": "Storage & Databases",
+    "difficulty": "Beginner",
+    "question": "A team needs durable object storage for images uploaded by users. Which AWS service is a good fit?",
+    "expectedAnswer": "Amazon S3 is object storage suited to durable storage of uploaded images in buckets.",
+    "evaluationKeywords": ["s3"],
+    "expectedCriteria": [
+      "Identifies Amazon S3.",
+      "Recognizes object storage and buckets as the matching use case."
+    ]
+  },
+  {
+    "id": "unit-04",
+    "suite": "unit",
+    "topic": "Networking & Security",
+    "difficulty": "Intermediate",
+    "question": "How can an EC2 instance get temporary AWS permissions without storing long-lived access keys?",
+    "expectedAnswer": "Attach an IAM role to the EC2 instance so it receives temporary credentials with least-privilege permissions.",
+    "evaluationKeywords": ["iam"],
+    "expectedCriteria": [
+      "Identifies an IAM role or instance profile.",
+      "Avoids embedding long-lived credentials and applies least privilege."
+    ]
+  },
+  {
+    "id": "development-01",
+    "suite": "development",
+    "topic": "Compute & Serverless",
+    "difficulty": "Intermediate",
+    "question": "An API receives unpredictable traffic. How could EC2 capacity scale while requests are distributed across instances?",
+    "expectedAnswer": "Use an EC2 Auto Scaling group with an Application Load Balancer to add or remove instances and distribute incoming requests.",
+    "evaluationKeywords": ["auto scaling", "load balancer"],
+    "expectedCriteria": [
+      "Pairs EC2 Auto Scaling with a load balancer.",
+      "Explains scaling capacity or distributing requests."
+    ]
+  },
+  {
+    "id": "development-02",
+    "suite": "development",
+    "topic": "Storage & Databases",
+    "difficulty": "Intermediate",
+    "question": "A Linux EC2 instance needs a persistent block device for its boot volume. Which AWS storage service should you consider?",
+    "expectedAnswer": "Amazon EBS provides persistent block storage volumes that can be attached to EC2 instances.",
+    "evaluationKeywords": ["ebs"],
+    "expectedCriteria": [
+      "Identifies Amazon EBS.",
+      "Distinguishes block storage attached to EC2 from S3 object storage."
+    ]
+  },
+  {
+    "id": "development-03",
+    "suite": "development",
+    "topic": "Networking & Security",
+    "difficulty": "Intermediate",
+    "question": "What is one important difference between a VPC security group and a network ACL?",
+    "expectedAnswer": "A security group is a stateful control associated with network interfaces, while a network ACL is stateless and applies at the subnet boundary in a VPC.",
+    "evaluationKeywords": ["security group", "vpc"],
+    "expectedCriteria": [
+      "Describes security groups as stateful.",
+      "Describes network ACLs as stateless and subnet-scoped."
+    ]
+  },
+  {
+    "id": "development-04",
+    "suite": "development",
+    "topic": "Cost Optimization & Well-Architected",
+    "difficulty": "Beginner",
+    "question": "A workload runs steadily all year. What purchasing option could reduce its compute cost compared with On-Demand pricing?",
+    "expectedAnswer": "A Savings Plan or Reserved Instance can reduce cost for predictable usage in exchange for a usage commitment.",
+    "evaluationKeywords": ["cost", "reserved"],
+    "expectedCriteria": [
+      "Names a Savings Plan or Reserved Instance.",
+      "Mentions the commitment and predictable usage trade-off."
+    ]
+  },
+  {
+    "id": "regression-01",
+    "suite": "regression",
+    "topic": "Storage & Databases",
+    "difficulty": "Intermediate",
+    "question": "When could DynamoDB be a better fit than a relational database for an application?",
+    "expectedAnswer": "Amazon DynamoDB is a managed key-value and document database for access patterns that need low-latency, scalable NoSQL storage.",
+    "evaluationKeywords": ["dynamodb"],
+    "expectedCriteria": [
+      "Identifies DynamoDB as a NoSQL key-value or document database.",
+      "Connects the choice to the application's access pattern."
+    ]
+  },
+  {
+    "id": "regression-02",
+    "suite": "regression",
+    "topic": "Cloud Concepts & Global Infrastructure",
+    "difficulty": "Beginner",
+    "question": "A service must remain available if a single data center location fails. What AWS deployment approach helps?",
+    "expectedAnswer": "Deploy across multiple Availability Zones within an AWS Region so a single-zone failure does not take down the whole service.",
+    "evaluationKeywords": ["availability zone", "region"],
+    "expectedCriteria": [
+      "Recommends multiple Availability Zones.",
+      "Explains resilience to a localized failure."
+    ]
+  },
+  {
+    "id": "regression-03",
+    "suite": "regression",
+    "topic": "Networking & Security",
+    "difficulty": "Advanced",
+    "question": "How would you keep application servers off the public internet while allowing outbound updates?",
+    "expectedAnswer": "Place the servers in private subnets in a VPC and route outbound internet traffic through a NAT gateway.",
+    "evaluationKeywords": ["vpc", "subnet"],
+    "expectedCriteria": [
+      "Uses private subnets in a VPC.",
+      "Describes a NAT gateway or equivalent controlled egress path."
+    ]
+  },
+  {
+    "id": "regression-04",
+    "suite": "regression",
+    "topic": "Storage & Databases",
+    "difficulty": "Intermediate",
+    "question": "Which services could serve a global static website with durable object storage and low-latency content delivery?",
+    "expectedAnswer": "Use Amazon S3 to store static assets and Amazon CloudFront as the content delivery network for low-latency global delivery.",
+    "evaluationKeywords": ["s3"],
+    "expectedCriteria": [
+      "Names Amazon S3 for static object storage.",
+      "Names CloudFront for edge caching and content delivery."
+    ]
+  },
+  {
+    "id": "local-01",
+    "suite": "local",
+    "topic": "Networking & Security",
+    "difficulty": "Intermediate",
+    "question": "Which AWS service can manage encryption keys used to protect data at rest?",
+    "expectedAnswer": "AWS Key Management Service (AWS KMS) creates and manages keys used to encrypt data at rest.",
+    "evaluationKeywords": ["kms"],
+    "expectedCriteria": [
+      "Identifies AWS KMS.",
+      "Connects key management to encryption at rest."
+    ]
+  },
+  {
+    "id": "local-02",
+    "suite": "local",
+    "topic": "Storage & Databases",
+    "difficulty": "Intermediate",
+    "question": "Several Linux instances need concurrent access to the same managed file system. Which AWS service could help?",
+    "expectedAnswer": "Amazon EFS is a managed shared file system that multiple Linux EC2 instances can mount concurrently.",
+    "evaluationKeywords": ["efs"],
+    "expectedCriteria": [
+      "Identifies Amazon EFS.",
+      "Recognizes shared, concurrent file access."
+    ]
+  },
+  {
+    "id": "local-03",
+    "suite": "local",
+    "topic": "Cost Optimization & Well-Architected",
+    "difficulty": "Advanced",
+    "question": "Which EC2 pricing option can lower costs for fault-tolerant jobs that can tolerate interruptions?",
+    "expectedAnswer": "EC2 Spot Instances can reduce cost for fault-tolerant workloads that can tolerate interruption and retries.",
+    "evaluationKeywords": ["spot", "cost"],
+    "expectedCriteria": [
+      "Identifies Spot Instances.",
+      "Acknowledges interruption risk and workload fault tolerance."
+    ]
+  }
+]
