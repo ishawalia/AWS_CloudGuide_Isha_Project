@@ -75,3 +75,11 @@
   - `npm.cmd run build` passed.
   - Targeted quiz-and-mode-switch Playwright test passed.
   - The complete Playwright run passed 4 of 5 tests. The remaining lavender-color assertion expected `rgb(247, 244, 251)`, while the unchanged existing active-tab CSS computes to `rgb(242, 238, 249)`; this mismatch is outside the mode-switch change.
+
+## 2026-12-12 — Committed and deployed the AWS updates
+
+- User request: “commit and push all these changes and deploy on onrenderer.”
+- Committed the AWS topic expansion, post-quiz tips and best practices, mode-switch behavior, tests, README updates, and development log as commit `3229bcd`.
+- Pushed `main` to `origin` at `ishawalia/AWS_CloudGuide_Isha_Project`.
+- Render auto-deployment was triggered by the GitHub push.
+- Verified `https://aws-cloudguide.onrender.com/api/health` returned HTTP 200 with status `ok` and provider `gemini`.
