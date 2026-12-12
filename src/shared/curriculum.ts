@@ -1,12 +1,20 @@
 export const TOPICS = [
   "Cloud Concepts & Global Infrastructure",
+  "AWS Foundations & Shared Responsibility",
+  "Security, Identity & Compliance",
   "Compute & Serverless",
+  "Containers & Serverless",
+  "Storage",
   "Storage & Databases",
+  "Databases",
+  "Networking & Content Delivery",
   "Networking & Security",
   "Cost Optimization & Well-Architected",
+  "Observability, Monitoring & Governance",
   "Management, Monitoring & Governance",
   "Application Integration & Messaging",
   "Analytics & Data Processing",
+  "Disaster Recovery & High Availability",
 ] as const;
 
 export type LearningTopic = (typeof TOPICS)[number];
@@ -43,20 +51,67 @@ export const MODE_DETAILS = [
 export const TOPIC_RECOMMENDATIONS: Record<string, string> = {
   "Cloud Concepts & Global Infrastructure":
     "AWS global infrastructure: Regions, Availability Zones, and resilience",
+  "AWS Foundations & Shared Responsibility":
+    "AWS foundations: Regions, support plans, pricing, and the shared responsibility model",
+  "Security, Identity & Compliance":
+    "Secure AWS access with IAM, least privilege, KMS, and security controls",
   "Compute & Serverless":
     "Choosing between Amazon EC2, AWS Lambda, and containers",
+  "Containers & Serverless":
+    "Choosing between AWS Lambda, Amazon ECS, and Amazon EKS",
+  "Storage":
+    "AWS storage choices: S3 object, EBS block, EFS file, and archive storage",
   "Storage & Databases":
     "AWS storage choices: object, block, file, and managed databases",
+  "Databases":
+    "Choose managed databases for relational, NoSQL, and in-memory workloads",
+  "Networking & Content Delivery":
+    "VPC routing, DNS, firewalls, load balancing, and CloudFront delivery",
   "Networking & Security":
     "VPC routing, network controls, and least-privilege IAM",
   "Cost Optimization & Well-Architected":
     "AWS Well-Architected cost optimization and pricing models",
-  "Management, Monitoring & Governance":
+  "Observability, Monitoring & Governance":
     "Monitor workloads and audit changes with CloudWatch, CloudTrail, and AWS Config",
   "Application Integration & Messaging":
     "Build loosely coupled applications with SQS, SNS, EventBridge, and Step Functions",
   "Analytics & Data Processing":
     "Choose AWS analytics services such as Athena, Glue, and Redshift",
+  "Disaster Recovery & High Availability":
+    "Design for multi-AZ availability, backups, recovery objectives, and resilience",
+};
+
+export const TOPIC_BEST_PRACTICES: Record<string, string> = {
+  "Cloud Concepts & Global Infrastructure":
+    "Start with the workload requirement, then choose Regions and Availability Zones for resilience and proximity.",
+  "AWS Foundations & Shared Responsibility":
+    "Remember that AWS secures the cloud while the customer secures resources and data configured in the cloud.",
+  "Security, Identity & Compliance":
+    "Use IAM roles and least-privilege policies; enable MFA and encryption, and avoid long-lived credentials.",
+  "Compute & Serverless":
+    "Match the compute service to workload control and operations; use Elastic Load Balancing and Auto Scaling for resilient capacity.",
+  "Containers & Serverless":
+    "Use managed orchestration, immutable images, least-privilege task roles, and observability for container and serverless workloads.",
+  "Storage":
+    "Choose the storage model from access pattern, durability, latency, sharing, and cost requirements.",
+  "Databases":
+    "Select the database engine from the access pattern, consistency needs, scaling requirements, and operational model.",
+  "Networking & Security":
+    "Layer network controls: isolate resources in VPC subnets, restrict traffic, and use private endpoints where appropriate.",
+  "Networking & Content Delivery":
+    "Minimize public exposure, use managed DNS and load balancing, and cache repeatable content close to users.",
+  "Cost Optimization & Well-Architected":
+    "Use tagging and budgets, right-size resources, review reserved usage, and apply the Well-Architected Framework.",
+  "Observability, Monitoring & Governance":
+    "Collect metrics, logs, and audit events centrally; create actionable alarms and investigate with traceable data.",
+  "Management, Monitoring & Governance":
+    "Collect metrics, logs, and audit events centrally; create actionable alarms and investigate with traceable data.",
+  "Application Integration & Messaging":
+    "Decouple components with queues or events, handle retries and failures, and use dead-letter queues for troubleshooting.",
+  "Analytics & Data Processing":
+    "Catalog data, control access, use partitioning and compression, and separate analytics capacity from operational workloads.",
+  "Disaster Recovery & High Availability":
+    "Design for failure, define RTO and RPO targets, test backups, and automate recovery procedures.",
 };
 
 export interface AWSServiceReference {

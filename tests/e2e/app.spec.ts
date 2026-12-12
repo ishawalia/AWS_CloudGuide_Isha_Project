@@ -51,7 +51,14 @@ test("runs a configured multiple-choice quiz and calculates its score", async ({
   const quizCase = getBankQuestion("unit-03");
   await page.goto("/");
   await page.getByLabel("Study topic").selectOption(quizCase.topic);
+
+  await page.getByRole("tab", { name: "Practice Mode" }).click();
+  await expect(page.getByText("Your scenario", { exact: false })).toBeVisible();
+
   await page.getByRole("tab", { name: "Quiz Mode" }).click();
+  await expect(page.getByText("Your scenario", { exact: false })).toHaveCount(0);
+  await expect(page.getByText("Quiz mode", { exact: true })).toBeVisible();
+
   const questionCount = page.getByLabel("Number of questions");
   await expect(questionCount.locator("option")).toHaveCount(20);
   await expect(questionCount).toHaveValue("20");
@@ -91,6 +98,10 @@ test("runs a configured multiple-choice quiz and calculates its score", async ({
   );
   await expect(quizSummary.getByLabel("Key takeaways")).toContainText(
     AWS_QUIZ_BANK[2].explanation,
+  );
+  await expect(quizSummary.getByLabel("Tips and AWS best practices")).toBeVisible();
+  await expect(quizSummary.getByLabel("Tips and AWS best practices")).toContainText(
+    "least privilege",
   );
   await page.getByRole("tab", { name: "Quiz Mode" }).click();
   await expect(page.getByLabel("Number of questions")).toHaveValue("3");

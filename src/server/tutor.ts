@@ -28,9 +28,29 @@ const conceptGuide: Record<string, { anchor: string; analogy: string }> = {
     anchor: "AWS Regions and Availability Zones",
     analogy: "a set of campuses, each with several independent buildings",
   },
+  "AWS Foundations & Shared Responsibility": {
+    anchor: "the AWS shared responsibility model",
+    analogy: "a building owner securing the structure while tenants secure what they place inside",
+  },
+  "Security, Identity & Compliance": {
+    anchor: "IAM roles and least-privilege security",
+    analogy: "an identity badge that grants only the access needed for a person's job",
+  },
   "Compute & Serverless": {
     anchor: "Amazon EC2 and AWS Lambda",
     analogy: "renting a workshop versus calling a specialist only when needed",
+  },
+  "Containers & Serverless": {
+    anchor: "AWS Lambda, Amazon ECS, and Amazon EKS",
+    analogy: "choosing a managed task, a controlled container fleet, or a managed Kubernetes platform",
+  },
+  "Storage": {
+    anchor: "Amazon S3, Amazon EBS, and Amazon EFS",
+    analogy: "a shared object library, an attached disk, and a shared file cabinet",
+  },
+  "Databases": {
+    anchor: "Amazon RDS, DynamoDB, and ElastiCache",
+    analogy: "a managed records desk, a flexible key-value filing system, and a fast in-memory shelf",
   },
   "Storage & Databases": {
     anchor: "Amazon S3, Amazon EBS, and Amazon RDS",
@@ -40,6 +60,10 @@ const conceptGuide: Record<string, { anchor: string; analogy: string }> = {
     anchor: "Amazon VPC, security groups, and IAM",
     analogy: "a private campus, its building access rules, and staff identity badges",
   },
+  "Networking & Content Delivery": {
+    anchor: "Amazon VPC, Route 53, and CloudFront",
+    analogy: "a private campus, a directory that finds the entrance, and nearby delivery offices",
+  },
   "Cost Optimization & Well-Architected": {
     anchor: "AWS cost optimization and the Well-Architected Framework",
     analogy: "matching the size of a utility plan to actual usage",
@@ -48,6 +72,10 @@ const conceptGuide: Record<string, { anchor: string; analogy: string }> = {
     anchor: "Amazon CloudWatch, AWS CloudTrail, and AWS Config",
     analogy: "live instrument panels, an activity log, and a compliance checklist",
   },
+  "Observability, Monitoring & Governance": {
+    anchor: "Amazon CloudWatch, AWS X-Ray, and AWS Config",
+    analogy: "live instrument panels, a transaction trace, and a compliance checklist",
+  },
   "Application Integration & Messaging": {
     anchor: "Amazon SQS, Amazon SNS, Amazon EventBridge, and AWS Step Functions",
     analogy: "mailboxes, announcements, event routing, and a workflow coordinator",
@@ -55,6 +83,10 @@ const conceptGuide: Record<string, { anchor: string; analogy: string }> = {
   "Analytics & Data Processing": {
     anchor: "Amazon Athena, AWS Glue, and Amazon Redshift",
     analogy: "a catalog, an on-demand query desk, and a data warehouse",
+  },
+  "Disaster Recovery & High Availability": {
+    anchor: "multi-AZ architectures and recovery objectives",
+    analogy: "backup facilities, tested evacuation routes, and a measured return-to-service time",
   },
 };
 
@@ -65,7 +97,23 @@ const topicKeywords: Record<string, string[]> = {
     "az",
     "fault tolerant",
   ],
+  "AWS Foundations & Shared Responsibility": [
+    "shared responsibility",
+    "region",
+    "availability zone",
+    "support",
+  ],
+  "Security, Identity & Compliance": [
+    "iam",
+    "least privilege",
+    "mfa",
+    "kms",
+    "compliance",
+  ],
   "Compute & Serverless": ["ec2", "lambda", "auto scaling", "load balancer"],
+  "Containers & Serverless": ["lambda", "ecs", "eks", "container", "serverless"],
+  "Storage": ["s3", "ebs", "efs", "glacier", "object", "block"],
+  "Databases": ["rds", "aurora", "dynamodb", "elasticache", "database"],
   "Storage & Databases": ["s3", "ebs", "efs", "rds", "dynamodb", "object"],
   "Networking & Security": [
     "vpc",
@@ -73,6 +121,13 @@ const topicKeywords: Record<string, string[]> = {
     "security group",
     "iam",
     "kms",
+  ],
+  "Networking & Content Delivery": [
+    "vpc",
+    "subnet",
+    "route 53",
+    "cloudfront",
+    "security group",
   ],
   "Cost Optimization & Well-Architected": [
     "right-size",
@@ -90,6 +145,14 @@ const topicKeywords: Record<string, string[]> = {
     "monitor",
     "audit",
   ],
+  "Observability, Monitoring & Governance": [
+    "cloudwatch",
+    "x-ray",
+    "cloudtrail",
+    "config",
+    "alarm",
+    "governance",
+  ],
   "Application Integration & Messaging": [
     "sqs",
     "sns",
@@ -104,6 +167,14 @@ const topicKeywords: Record<string, string[]> = {
     "redshift",
     "analytics",
     "data warehouse",
+  ],
+  "Disaster Recovery & High Availability": [
+    "multi-az",
+    "backup",
+    "disaster",
+    "recovery",
+    "rto",
+    "rpo",
   ],
 };
 

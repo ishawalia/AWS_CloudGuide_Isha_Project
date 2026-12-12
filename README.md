@@ -5,7 +5,8 @@ AWS CloudGuide Repository for Isha's Project
 ## AWS CloudGuide
 
 AWS CloudGuide is a responsive, personalized AWS learning assistant with Learn, Practice, Quiz, and Architecture Challenge modes.
-Its curated AWS reference covers compute, storage, databases, networking, security, monitoring, messaging, analytics, and cost management. Quiz mode draws from a 20-question, four-choice bank covering services such as EC2, S3, IAM, Lambda, RDS, DynamoDB, VPC, CloudWatch, SQS, and SNS.
+Its curated AWS reference covers foundations and shared responsibility, security and identity, compute and containers, serverless, storage, databases, networking and content delivery, observability and governance, messaging, analytics, cost management, and disaster recovery. Quiz mode draws from a 20-question, four-choice bank covering services such as EC2, S3, IAM, Lambda, RDS, DynamoDB, VPC, CloudWatch, SQS, and SNS.
+Every completed quiz ends with a score, key takeaways, and topic-specific AWS tips and best practices.
 
 ## Run locally
 

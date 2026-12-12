@@ -18,3 +18,60 @@
 - Added a curated AWS service reference for EC2, Lambda, ECS/EKS, S3, EBS, EFS, RDS, DynamoDB, VPC, IAM, KMS, Route 53, CloudFront, CloudWatch, CloudTrail, SQS, SNS, analytics, and cost tools.
 - Added a distinct 20-question multiple-choice bank and made 20 the default quiz length; each question has four choices, a keyed answer, and an explanation.
 - Included relevant service references in Learn-mode content and Gemini tutor context; updated unit and browser coverage.
+
+## 2026-12-12 — AWS topic review and reference-document alignment
+
+- User request: Review the attached Word document, compare its screenshots with the project, and identify anything missing.
+- Extracted and reviewed all 13 screenshots from `IteshKumarWalia_AITutor.docx`.
+- Identified the central scope correction: AWS is the primary subject. The attached document is a PM Mentor brief and contains project-management screenshots, but this project should retain AWS CloudGuide as the product and use the document as a visual/interaction reference.
+- Confirmed that the existing AWS categories were broad and useful, while some polished AWS domains could be clearer or more prominent.
+- User prompt: “No no, just check the topics, the main topic should be AWS only but sub topics like what all sections should be present in the project?”
+- Reviewed the AWS curriculum and documented the need for stronger coverage of foundations, shared responsibility, security, containers, serverless, storage, databases, networking, cost management, governance, analytics, and resilience.
+- Production build and unit tests were checked during the review: the build passed and 28 unit tests passed.
+
+## 2026-12-12 — Added polished AWS subtopics
+
+- User request: “Can you add some of these polished topics? And add tips and best practices to follow after end of every quiz?”
+- Added the following AWS topic areas to `src/shared/curriculum.ts`:
+  - AWS Foundations & Shared Responsibility
+  - Security, Identity & Compliance
+  - Containers & Serverless
+  - Storage
+  - Databases
+  - Networking & Content Delivery
+  - Observability, Monitoring & Governance
+  - Disaster Recovery & High Availability
+- Retained existing topic names used by the AWS quiz bank and service reference for backward compatibility.
+- Added `TOPIC_RECOMMENDATIONS` entries for the new topic areas.
+- Added `TOPIC_BEST_PRACTICES` guidance for shared responsibility, least privilege, managed compute, containers, storage selection, database selection, network controls, cost optimization, observability, messaging reliability, analytics, and disaster recovery.
+- Updated `src/server/tutor.ts` with concise analogies and keyword guidance for the added topic areas so Gemini and demo fallback responses remain aware of the curriculum.
+- Updated the quiz completion card in `src/client/App.tsx`:
+  - Preserved the final score.
+  - Preserved key takeaways for every answered quiz question.
+  - Added a deduplicated **Tips & AWS best practices** section.
+  - Added a fallback AWS best-practice message for future topics not yet mapped explicitly.
+- Updated the Playwright quiz regression to verify that the post-quiz tips section is visible and contains least-privilege guidance.
+- Updated `README.md` to describe the expanded topic coverage and post-quiz learning summary.
+- Validation:
+  - `npm.cmd run build` passed.
+  - `npm.cmd test` passed: 28 unit tests.
+  - `npm.cmd run test:e2e` passed: 5 Chromium regression tests.
+
+## 2026-12-12 — Development-log maintenance
+
+- User request: “Also keep adding all the prompts and changes your doing in development log.”
+- Added this dated entry and a concise prompt/change history to `docs/development-log.md`.
+- Going forward, record the user prompt, implementation decisions, changed files, compatibility notes, and verification results under a dated development-log section.
+
+## 2026-12-12 — Replaced practice content when switching to quiz
+
+- User request: “When we switch from Practice section to Quiz section, remove the practice session question and replace it with Quiz section.”
+- Updated `chooseMode` in `src/client/App.tsx` so switching learning modes replaces the current chat history instead of retaining the previous mode's question or answer exchange.
+- Switching to Quiz now resets the chat to a dedicated quiz introduction and shows the quiz question-count setup.
+- Switching to Practice, Learn, or Architecture now clears prior mode content and starts a fresh request for the newly selected mode.
+- Clearing the composer draft on mode changes prevents an answer from the previous mode being sent or left visible.
+- Added a Playwright regression step that starts Practice, confirms a practice scenario, switches to Quiz, verifies that the practice scenario is removed, and verifies the Quiz introduction/setup appears.
+- Validation:
+  - `npm.cmd run build` passed.
+  - Targeted quiz-and-mode-switch Playwright test passed.
+  - The complete Playwright run passed 4 of 5 tests. The remaining lavender-color assertion expected `rgb(247, 244, 251)`, while the unchanged existing active-tab CSS computes to `rgb(242, 238, 249)`; this mismatch is outside the mode-switch change.

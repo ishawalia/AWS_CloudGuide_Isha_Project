@@ -22,7 +22,12 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import { GOALS, MODE_DETAILS, TOPICS } from "../shared/curriculum.js";
+import {
+  GOALS,
+  MODE_DETAILS,
+  TOPIC_BEST_PRACTICES,
+  TOPICS,
+} from "../shared/curriculum.js";
 import { AWS_QUIZ_BANK } from "../shared/aws-quiz-bank.js";
 import { summarizeProgress, updateProgress } from "../shared/progress.js";
 import {
@@ -343,12 +348,30 @@ function App() {
     setMode(nextMode);
     setQuestionAttempt(0);
     if (nextMode === "quiz") {
+      setMessages([
+        newMessage(
+          "assistant",
+          "## Quiz mode\n\nChoose 1–20 questions, then start a fresh AWS knowledge check.",
+        ),
+      ]);
+      setDraft("");
       setQuizAnswered(0);
       setQuizCorrect(0);
       setQuizQuestionAnswered(false);
       setQuizStarted(false);
       return;
     }
+    setMessages([
+      newMessage(
+        "assistant",
+        nextMode === "practice"
+          ? "## Practice mode\n\nA fresh AWS scenario is starting."
+          : nextMode === "challenge"
+            ? "## Architecture challenge\n\nA fresh AWS design scenario is starting."
+            : "## Learn mode\n\nChoose a concept and I’ll explain it.",
+      ),
+    ]);
+    setDraft("");
     void requestTutor(nextMode, "start");
   }
 
@@ -696,6 +719,20 @@ function App() {
                         {AWS_QUIZ_BANK.slice(0, quizQuestionCount).map((question) => (
                           <li key={question.id}>
                             <strong>{question.topic}:</strong> {question.explanation}
+                          </li>
+                        ))}
+                      </ul>
+                      <h3>Tips &amp; AWS best practices</h3>
+                      <ul aria-label="Tips and AWS best practices" className="quiz-takeaways">
+                        {[...new Set(
+                          AWS_QUIZ_BANK.slice(0, quizQuestionCount).map(
+                            (question) => question.topic,
+                          ),
+                        )].map((topic) => (
+                          <li key={topic}>
+                            <strong>{topic}:</strong>{" "}
+                            {TOPIC_BEST_PRACTICES[topic] ??
+                              "Apply least privilege, use managed AWS services, monitor the workload, and document trade-offs."}
                           </li>
                         ))}
                       </ul>
